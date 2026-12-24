@@ -109,6 +109,17 @@ function drawSong() {
   fit($('song-next'), next ? plain(next.text) || next.title : nextTitle && `Next: ${nextTitle}`, 0.08);
 }
 
+// Shows OpenLP's small preview at once and swaps in the sharp image when it has loaded.
+// Presentations that OpenLP does not turn into images only have the preview.
+function showImage(image, entry) {
+  if (image.shownEntry === entry) return;
+  image.shownEntry = entry;
+  image.src = entry.img;
+  const sharp = new Image();
+  sharp.onload = () => { if (image.shownEntry === entry) image.src = sharp.src; };
+  sharp.src = `/stagecontrol/api/slide/${encodeURIComponent(item.id)}/${item.slides.indexOf(entry)}`;
+}
+
 function drawSlide(box, entry, fallback, largest) {
   const image = box.querySelector('img');
   const text = box.querySelector('.fit');
@@ -116,7 +127,7 @@ function drawSlide(box, entry, fallback, largest) {
   image.hidden = !hasImage;
   text.hidden = hasImage;
   if (hasImage) {
-    if (image.src !== entry.img) image.src = entry.img;
+    showImage(image, entry);
   } else {
     fit(text, entry ? plain(entry.text) || entry.title : fallback, largest);
   }

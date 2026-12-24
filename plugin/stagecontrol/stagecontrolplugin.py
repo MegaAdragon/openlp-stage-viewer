@@ -10,7 +10,7 @@ import logging
 import socket
 from pathlib import Path
 
-from flask import Blueprint, jsonify, request, send_from_directory
+from flask import Blueprint, abort, jsonify, request, send_file, send_from_directory
 from PyQt5 import QtCore, QtGui
 
 from openlp.core.api import app
@@ -80,6 +80,21 @@ def get_state():
 @stage_views.route('/stagecontrol/api/address')
 def get_address():
     return jsonify({'address': _network_address()})
+
+
+@stage_views.route('/stagecontrol/api/slide/<item_id>/<int:index>')
+def get_slide_image(item_id, index):
+    """
+    The full-size image of a slide in the live item. OpenLP's own API only offers a small preview. This covers images
+    and PDF pages, which OpenLP turns into images. The page asks by position, so it cannot ask for any other file.
+    """
+    item = Registry().get('live_controller').service_item
+    if not item or str(item.unique_identifier) != item_id or not item.is_image():
+        abort(404)
+    path = item.get_frame_path(index)
+    if not path or not path.is_file():
+        abort(404)
+    return send_file(path, max_age=3600)
 
 
 @stage_views.route('/stagecontrol/api/state', methods=['POST'])
