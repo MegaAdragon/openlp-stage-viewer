@@ -62,7 +62,6 @@ function show(next) {
     button.setAttribute('aria-pressed', active);
   });
   $('toggle').textContent = state.timer.running ? 'Pause' : 'Start';
-  $('takeover').checked = state.takeover;
   if (lengthChanged) $('minutes').value = Math.round(state.timer.duration / 60);
   $('shown').hidden = !state.message;
   $('shown').textContent = `On the stage now: “${state.message}”`;
@@ -95,7 +94,6 @@ $('length').onsubmit = (event) => {
   event.preventDefault();
   send('timer', {action: 'set', seconds: Math.round(Number($('minutes').value) * 60)});
 };
-$('takeover').onchange = () => send('state', {takeover: $('takeover').checked});
 $('message-form').onsubmit = (event) => {
   event.preventDefault();
   send('state', {message: $('message').value});

@@ -38,11 +38,17 @@ body {
 .huge.long { font-size: min(50vh, 21vw); }
 #timer-clock { font-size: 8vh; color: #999; font-variant-numeric: tabular-nums; }
 
+/* The box keeps its size, so nothing else moves when the timer grows at the end. */
+.side-timer {
+  flex: none; height: 20vh; display: flex; align-items: center; justify-content: center;
+  font-size: min(11vh, 6vw); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.side-timer.over { font-size: min(19vh, 9.5vw); }
+.side-timer.over.long { font-size: min(19vh, 7vw); }
+
 .ok { color: #fff; }
 .soon { color: #ffb74d; }
 .over { color: #ff5252; font-weight: 700; }
-body.time-over #timer { animation: pulse 2s ease-in-out infinite; }
-@keyframes pulse { 50% { background: #4a0000; } }
 
 #message {
   flex: none; padding: 2vh 2vw; text-align: center;

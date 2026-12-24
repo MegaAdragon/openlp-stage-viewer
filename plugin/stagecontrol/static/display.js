@@ -76,8 +76,6 @@ function fit(box, text, largest) {
 function chooseView() {
   let view = pinned || (state && state.view) || 'auto';
   if (view === 'auto') view = !item ? 'clock' : item.name === 'songs' ? 'song' : 'speaker';
-  const overTime = state && state.timer.running && StageLink.remaining(state) <= 0;
-  if (!pinned && overTime && state.takeover && (view === 'speaker' || view === 'clock')) view = 'timer';
   return $(view) && $(view).classList.contains('view') ? view : 'clock';
 }
 
@@ -172,12 +170,18 @@ function tick() {
   if (!state) return;
   const text = StageLink.formatTimer(StageLink.remaining(state));
   const level = StageLink.timerLevel(state);
-  $('bar-timer').hidden = !state.timer.running;
+  // The speaker and clock views have a larger timer of their own.
+  $('bar-timer').hidden = !state.timer.running || shownView !== 'song';
   $('bar-timer').textContent = text;
   $('bar-timer').className = level;
   $('big-timer').textContent = text;
+  const long = text.length > 6 ? ' long' : '';
   $('big-timer').className = `huge ${level}${text.length > 5 ? ' long' : ''}`;
-  document.body.classList.toggle('time-over', state.timer.running && level === 'over');
+  document.querySelectorAll('.side-timer').forEach((element) => {
+    element.hidden = !state.timer.running;
+    element.textContent = text;
+    element.className = `side-timer ${level}${long}`;
+  });
 }
 
 /* ---------- Start ---------- */
@@ -196,10 +200,7 @@ StageLink.watchState(
   }
 );
 StageLink.openSocket('/', onLive);
-setInterval(() => {
-  if (chooseView() !== shownView) render();
-  else tick();
-}, 200);
+setInterval(tick, 200);
 addEventListener('resize', render);
 render();
 // Keeps a tablet or phone awake where the browser allows it (it needs HTTPS or localhost).

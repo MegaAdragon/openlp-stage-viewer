@@ -34,7 +34,6 @@ class StageState:
         self._revision = 0
         self._view = 'auto'
         self._message = ''
-        self._takeover = True
         self._duration = 30 * 60
         # Seconds left when the timer was last started or stopped. Negative means over time.
         self._remaining = float(self._duration)
@@ -51,7 +50,6 @@ class StageState:
             'revision': self._revision,
             'view': self._view,
             'message': self._message,
-            'takeover': self._takeover,
             'timer': {
                 'duration': self._duration,
                 'remaining': round(self._remaining_now(), 2),
@@ -65,23 +63,20 @@ class StageState:
 
     def update(self, changes):
         """
-        Change the view, the message or the takeover option. Nothing changes if any value is invalid.
+        Change the view or the message. Nothing changes if any value is invalid.
         """
         if not isinstance(changes, dict) or not changes:
             raise ValueError('expected a JSON object')
-        unknown = set(changes) - {'view', 'message', 'takeover'}
+        unknown = set(changes) - {'view', 'message'}
         if unknown:
             raise ValueError('unknown field: ' + ', '.join(sorted(unknown)))
         if 'view' in changes and changes['view'] not in VIEWS:
             raise ValueError('view must be one of ' + ', '.join(VIEWS))
         if 'message' in changes and not isinstance(changes['message'], str):
             raise ValueError('message must be text')
-        if 'takeover' in changes and not isinstance(changes['takeover'], bool):
-            raise ValueError('takeover must be true or false')
         with self._lock:
             self._view = changes.get('view', self._view)
             self._message = changes.get('message', self._message).strip()[:MAX_MESSAGE_LENGTH]
-            self._takeover = changes.get('takeover', self._takeover)
             self._revision += 1
             return self._snapshot()
 

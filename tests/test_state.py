@@ -16,13 +16,13 @@ class TestStageState(unittest.TestCase):
 
     def test_update_changes_only_what_is_given(self):
         self.state.update({'view': 'song', 'message': ' Hi '})
-        after = self.state.update({'takeover': False})
-        self.assertEqual(('song', 'Hi', False), (after['view'], after['message'], after['takeover']))
+        after = self.state.update({'view': 'clock'})
+        self.assertEqual(('clock', 'Hi'), (after['view'], after['message']))
         self.assertEqual(2, after['revision'])
 
     def test_invalid_update_changes_nothing(self):
         before = self.state.snapshot()
-        for bad in (None, [], {}, {'view': 'x'}, {'view': []}, {'view': 'song', 'message': 3}, {'takeover': 1}, {'a': 1}):
+        for bad in (None, [], {}, {'view': 'x'}, {'view': []}, {'view': 'song', 'message': 3}, {'a': 1}):
             with self.subTest(bad), self.assertRaises(ValueError):
                 self.state.update(bad)
         self.assertEqual(before, self.state.snapshot())
