@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage control</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/stagecontrol/static/control.css">
+</head>
+<body>
+<div id="status" role="status" hidden>No connection to OpenLP</div>
+<div class="columns">
+  <section>
+    <h1>Stage display</h1>
+    <div id="views">
+      <button data-view="auto"><b>Automatic</b><span>Follows OpenLP</span></button>
+      <button data-view="song"><b>Song</b><span>Lyrics for the band</span></button>
+      <button data-view="speaker"><b>Speaker</b><span>Slide, next slide, notes</span></button>
+      <button data-view="clock"><b>Clock</b><span>Time of day</span></button>
+      <button data-view="timer"><b>Timer</b><span>Speaking time</span></button>
+      <button data-view="blank"><b>Black</b><span>Nothing</span></button>
+    </div>
+
+    <h2>Timer</h2>
+    <div class="row">
+      <output id="time">–</output>
+      <button id="toggle" class="primary">Start</button>
+      <button data-timer="reset">Reset</button>
+      <button data-add="-60">−1 min</button>
+      <button data-add="60">+1 min</button>
+    </div>
+    <form id="length" class="row">
+      <label>Length <input id="minutes" type="number" min="1" max="600" step="1" required> min</label>
+      <button>Set</button>
+    </form>
+    <label class="check"><input id="takeover" type="checkbox"> Show the timer full screen when time is up (never during songs)</label>
+
+    <h2>Message</h2>
+    <form id="message-form" class="row">
+      <input id="message" maxlength="200" placeholder="Message for the stage" aria-label="Message for the stage">
+      <button class="primary">Show</button>
+      <button type="button" id="clear">Clear</button>
+    </form>
+    <p id="shown" hidden></p>
+  </section>
+
+  <section>
+    <h2>Preview</h2>
+    <div id="preview"><iframe src="/stagecontrol/display" title="Preview of the stage display"></iframe></div>
+    <p>Open this address in the browser on the stage display:<br><a id="address" target="_blank" href="/stagecontrol/display"></a></p>
+  </section>
+</div>
+
+<dialog id="login">
+  <form method="dialog">
+    <h2>OpenLP login</h2>
+    <p>OpenLP is set to ask for a login before anyone can control it.</p>
+    <label>User <input id="user" autocomplete="username"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password"></label>
+    <p id="login-error" hidden>That login did not work.</p>
+    <button class="primary">Log in</button>
+  </form>
+</dialog>
+
+<script src="/stagecontrol/static/common.js"></script>
+<script src="/stagecontrol/static/control.js"></script>
+</body>
+</html>

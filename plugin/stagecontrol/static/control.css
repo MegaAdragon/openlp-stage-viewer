@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 20px; background: #16181c; color: #eee; font: 16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; max-width: 1300px; margin: auto; }
+@media (max-width: 800px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+h1 { font-size: 24px; margin: 0 0 12px; }
+h2 { font-size: 18px; margin: 28px 0 10px; }
+section:last-child h2:first-child { margin-top: 6px; }
+button, input { font: inherit; color: inherit; background: #2a2e35; border: 1px solid #444a54; border-radius: 8px; padding: 10px 14px; }
+button { cursor: pointer; }
+button:hover { background: #353a43; }
+:focus-visible { outline: 3px solid #7ab7ff; outline-offset: 2px; }
+.primary { background: #1f5fae; border-color: #1f5fae; }
+.primary:hover { background: #2a6fc4; }
+#views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 480px) { #views { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#views button { min-height: 84px; text-align: left; }
+#views b, #views span { display: block; }
+#views b { font-size: 19px; }
+#views span { font-size: 14px; color: #b6bbc4; }
+#views .active { background: #ffd54a; border-color: #ffd54a; color: #000; }
+#views .active span { color: #333; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+#time { font-size: 40px; font-weight: 700; min-width: 130px; font-variant-numeric: tabular-nums; }
+.soon { color: #ffb74d; }
+.over { color: #ff6b6b; }
+#minutes { width: 90px; }
+.check { display: flex; gap: 8px; align-items: center; }
+.check input { width: 20px; height: 20px; }
+#message { flex: 1; min-width: 180px; }
+#preview { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #444a54; border-radius: 8px; }
+#preview iframe { position: absolute; width: 100%; height: 100%; border: 0; pointer-events: none; }
+a { color: #8fc1ff; overflow-wrap: anywhere; }
+#status { max-width: 1300px; margin: 0 auto 16px; padding: 10px 14px; background: #7a1f1f; border-radius: 8px; }
+dialog { background: #22252b; color: inherit; border: 1px solid #444a54; border-radius: 12px; }
+dialog label { display: block; margin-bottom: 10px; }
+dialog input { display: block; width: 100%; }
+#login-error { color: #ff8a8a; }

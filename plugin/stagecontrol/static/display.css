@@ -1,0 +1,53 @@
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  display: flex; flex-direction: column; overflow: hidden; cursor: none;
+  background: #000; color: #fff;
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.2;
+}
+
+#bar {
+  display: flex; align-items: center; gap: 3vw; flex: none;
+  padding: 1.2vh 2vw; font-size: 4.5vh; font-variant-numeric: tabular-nums;
+}
+#order { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; color: #8a8a8a; }
+#order span { margin-right: 1.5vw; }
+#order .current { color: #ffd54a; font-weight: 700; }
+#blanked { padding: 0 1vw; background: #7a1f1f; font-size: 3vh; border-radius: 1vh; line-height: 5vh; }
+#bar-clock { color: #ccc; }
+
+.view { flex: 1; min-height: 0; padding: 0 2vw 2vh; }
+.fit { overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; }
+
+#song { display: flex; flex-direction: column; gap: 2vh; }
+#song-now { flex: 3; min-height: 0; font-weight: 600; }
+#song-next { flex: 2; min-height: 0; color: #9a9a9a; border-top: 1px solid #444; padding-top: 1.5vh; }
+
+#speaker { display: flex; gap: 2vw; }
+#speaker-now { flex: 2; min-width: 0; display: flex; }
+#speaker aside { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.5vh; color: #bbb; }
+#speaker-now img, #speaker-next img { width: 100%; height: 100%; object-fit: contain; object-position: top; }
+#speaker-now .fit, #speaker-next .fit { width: 100%; height: 100%; }
+#speaker-next { flex: 2; min-height: 0; }
+#speaker-notes { flex: 3; min-height: 0; color: #fff; }
+.label { font-size: 3vh; color: #8a8a8a; }
+
+#clock, #timer { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.huge { font-size: min(50vh, 27vw); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.huge.long { font-size: min(50vh, 21vw); }
+#timer-clock { font-size: 8vh; color: #999; font-variant-numeric: tabular-nums; }
+
+.ok { color: #fff; }
+.soon { color: #ffb74d; }
+.over { color: #ff5252; font-weight: 700; }
+body.time-over #timer { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { background: #4a0000; } }
+
+#message {
+  flex: none; padding: 2vh 2vw; text-align: center;
+  background: #ffd54a; color: #000; font-size: 8vh; font-weight: 700; overflow-wrap: break-word;
+}
+#offline {
+  position: fixed; left: 0; bottom: 0; padding: .5vh 1vw; background: #7a1f1f; font-size: 2.5vh;
+}

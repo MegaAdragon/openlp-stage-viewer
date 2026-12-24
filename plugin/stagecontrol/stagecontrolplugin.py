@@ -1,0 +1,138 @@
+"""
+OpenLP add-on: a stage display whose content the operator chooses.
+
+OpenLP loads this from <data folder>/contrib/plugins/stagecontrol/. It adds these pages to OpenLP's own web server:
+
+    /stagecontrol/          the control page for the operator
+    /stagecontrol/display   the page to open on the stage display
+"""
+import logging
+import socket
+from pathlib import Path
+
+from flask import Blueprint, jsonify, request, send_from_directory
+from PyQt5 import QtCore, QtGui
+
+from openlp.core.api import app
+from openlp.core.api.lib import login_required
+from openlp.core.api.websockets import WebSocketMessage, websocket_send_message
+from openlp.core.common.enum import PluginStatus
+from openlp.core.common.registry import Registry
+from openlp.core.common.settings import Settings
+from openlp.core.lib.plugin import Plugin, StringContent
+from openlp.core.lib.ui import create_action
+from openlp.core.state import State
+from openlp.core.ui.icons import UiIcons
+
+from .state import StageState
+
+log = logging.getLogger(__name__)
+
+STATIC_PATH = Path(__file__).resolve().parent / 'static'
+
+stage_state = StageState()
+stage_views = Blueprint('stagecontrol', __name__)
+
+
+def _publish(snapshot):
+    """Push the new state to every open page, and return it to the caller."""
+    websocket_send_message(WebSocketMessage(plugin='stagecontrol', key='state', value=snapshot))
+    return jsonify(snapshot)
+
+
+def _change(function):
+    try:
+        return _publish(function(request.get_json(silent=True)))
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+
+
+def _network_address():
+    """The address other devices use to reach this computer. Connecting a UDP socket sends nothing."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(('10.255.255.255', 1))
+            return probe.getsockname()[0]
+        except OSError:
+            return None
+
+
+@stage_views.route('/stagecontrol/')
+def control_page():
+    return send_from_directory(str(STATIC_PATH), 'control.html', max_age=0)
+
+
+@stage_views.route('/stagecontrol/display')
+def display_page():
+    return send_from_directory(str(STATIC_PATH), 'display.html', max_age=0)
+
+
+@stage_views.route('/stagecontrol/static/<file>')
+def static_file(file):
+    return send_from_directory(str(STATIC_PATH), file, max_age=0)
+
+
+@stage_views.route('/stagecontrol/api/state')
+def get_state():
+    return jsonify(stage_state.snapshot())
+
+
+@stage_views.route('/stagecontrol/api/address')
+def get_address():
+    return jsonify({'address': _network_address()})
+
+
+@stage_views.route('/stagecontrol/api/state', methods=['POST'])
+@login_required
+def set_state():
+    return _change(stage_state.update)
+
+
+@stage_views.route('/stagecontrol/api/timer', methods=['POST'])
+@login_required
+def set_timer():
+    return _change(stage_state.timer)
+
+
+# This has to happen before OpenLP's web server answers its first request, so do it on import.
+app.register_blueprint(stage_views)
+Settings.extend_default_settings({'stagecontrol/status': PluginStatus.Active})
+
+
+class StageControlPlugin(Plugin):
+    """
+    Adds the pages above and a menu entry that opens the control page.
+    """
+    def __init__(self):
+        super().__init__('stagecontrol', version='0.1')
+        self.weight = -10
+        self.icon = UiIcons().desktop
+        self.icon_path = self.icon
+        State().add_service('stage_control', self.weight, is_plugin=True)
+        State().update_pre_conditions('stage_control', self.check_pre_conditions())
+
+    def add_tools_menu_item(self, tools_menu):
+        self.open_action = create_action(tools_menu, 'stageControlOpen', text='Stage Control', visible=self.is_active(),
+                                         statustip='Choose what the stage display shows.',
+                                         triggers=self.on_open_triggered)
+        tools_menu.addAction(self.open_action)
+
+    def initialise(self):
+        super().initialise()
+        self.open_action.setVisible(True)
+
+    def finalise(self):
+        self.open_action.setVisible(False)
+        super().finalise()
+
+    def on_open_triggered(self):
+        port = Registry().get('settings').value('api/port')
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl('http://localhost:{port}/stagecontrol/'.format(port=port)))
+
+    def set_plugin_text_strings(self):
+        self.text_strings[StringContent.Name] = {'singular': 'Stage Control', 'plural': 'Stage Control'}
+        self.text_strings[StringContent.VisibleName] = {'title': 'Stage Control'}
+
+    @staticmethod
+    def about():
+        return '<strong>Stage Control</strong><br />Lets the operator choose what the stage display shows.'

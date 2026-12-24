@@ -1,0 +1,195 @@
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+// ?view=song (or speaker, clock, timer) keeps one screen on that view, whatever the operator picks.
+const pinned = new URLSearchParams(location.search).get('view');
+
+let state = null;     // the operator's choice
+let item = null;      // the live OpenLP item with all its slides
+let slide = 0;        // index of the live slide
+let nextTitle = '';   // title of the next item in the service
+let twelveHour = false;
+let hidden = false;   // the audience screen is blanked in OpenLP
+let live = {};        // the last live state OpenLP sent
+
+/* ---------- OpenLP content ---------- */
+
+// Lyrics can carry OpenLP formatting tags such as {it} and chords such as [Am7].
+function plain(text) {
+  return (text || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/\{\/?[\w-]+\}/g, '')
+    .replace(/\[[A-H][#b]?(?:m|maj|min|sus|add|dim|aug|\d)*(?:\/[A-H][#b]?)?\]/g, '')
+    .trim();
+}
+
+let loadNumber = 0;
+async function loadItem() {
+  const number = ++loadNumber;
+  try {
+    const get = async (path) => {
+      const response = await fetch(path, {cache: 'no-store'});
+      if (!response.ok) throw new Error(response.status);
+      return response.json();
+    };
+    const [liveItem, service] = await Promise.all([get('/api/v2/controller/live-items'), get('/api/v2/service/items')]);
+    if (number !== loadNumber) return;  // a newer load has started
+    item = liveItem.slides && liveItem.slides.length ? liveItem : null;
+    const position = service.findIndex((entry) => entry.selected);
+    nextTitle = position >= 0 && service[position + 1] ? service[position + 1].title : '';
+    render();
+  } catch (error) {
+    // OpenLP can be between two items. Try again unless something newer has started.
+    setTimeout(() => { if (number === loadNumber) loadItem(); }, 1000);
+  }
+}
+
+function onLive(message) {
+  const next = message.results;
+  const changed = next.item !== live.item || next.service !== live.service;
+  live = next;
+  slide = Number(next.slide) || 0;
+  twelveHour = next.twelve;
+  hidden = Boolean(next.blank || next.theme || next.display);
+  if (changed) loadItem();
+  else render();
+}
+
+/* ---------- Drawing ---------- */
+
+// Uses the largest font size at which the text still fits its box.
+function fit(box, text, largest) {
+  const inner = box.firstElementChild;
+  inner.textContent = text;
+  if (!text || !box.clientHeight) return;
+  let low = 10;
+  let high = Math.max(low, Math.floor(innerHeight * largest));
+  while (low < high) {
+    const size = Math.ceil((low + high) / 2);
+    inner.style.fontSize = size + 'px';
+    if (inner.offsetHeight <= box.clientHeight && inner.scrollWidth <= box.clientWidth) low = size;
+    else high = size - 1;
+  }
+  inner.style.fontSize = low + 'px';
+}
+
+function chooseView() {
+  let view = pinned || (state && state.view) || 'auto';
+  if (view === 'auto') view = !item ? 'clock' : item.name === 'songs' ? 'song' : 'speaker';
+  const overTime = state && state.timer.running && StageLink.remaining(state) <= 0;
+  if (!pinned && overTime && state.takeover && (view === 'speaker' || view === 'clock')) view = 'timer';
+  return $(view) && $(view).classList.contains('view') ? view : 'clock';
+}
+
+function drawOrder(view) {
+  const order = $('order');
+  order.replaceChildren();
+  if (view !== 'song' || !item) return;
+  let previous = null;
+  let current = null;
+  item.slides.forEach((entry, index) => {
+    // A verse can be split over several slides, so only a new tag starts a new entry.
+    if (entry.tag !== previous) {
+      current = document.createElement('span');
+      current.textContent = entry.tag;
+      order.append(current);
+      previous = entry.tag;
+    }
+    if (index === slide) current.className = 'current';
+  });
+  const active = order.querySelector('.current');
+  if (active) order.scrollLeft = active.offsetLeft - order.clientWidth / 2;
+}
+
+function drawSong() {
+  const slides = item ? item.slides : [];
+  const now = slides[slide];
+  const next = slides[slide + 1];
+  fit($('song-now'), now ? plain(now.text) || now.title : '', 0.14);
+  fit($('song-next'), next ? plain(next.text) || next.title : nextTitle && `Next: ${nextTitle}`, 0.08);
+}
+
+function drawSlide(box, entry, fallback, largest) {
+  const image = box.querySelector('img');
+  const text = box.querySelector('.fit');
+  const hasImage = Boolean(entry && entry.img);
+  image.hidden = !hasImage;
+  text.hidden = hasImage;
+  if (hasImage) {
+    if (image.src !== entry.img) image.src = entry.img;
+  } else {
+    fit(text, entry ? plain(entry.text) || entry.title : fallback, largest);
+  }
+}
+
+function drawSpeaker() {
+  const slides = item ? item.slides : [];
+  const now = slides[slide];
+  drawSlide($('speaker-now'), now, '', 0.12);
+  drawSlide($('speaker-next'), slides[slide + 1], nextTitle || 'Nothing', 0.06);
+  fit($('speaker-notes'), now ? plain(now.slide_notes) || plain(item.notes) : '', 0.05);
+}
+
+let shownView = null;
+function render() {
+  const view = chooseView();
+  shownView = view;
+  document.querySelectorAll('.view').forEach((element) => { element.hidden = element.id !== view; });
+  $('bar').hidden = view === 'blank' || view === 'timer' || view === 'clock';
+  $('blanked').hidden = !hidden;
+  const message = state && view !== 'blank' ? state.message : '';
+  $('message').textContent = message;
+  $('message').hidden = !message;
+  tick();  // the bar must have its final size before text is fitted
+  drawOrder(view);
+  if (view === 'song') drawSong();
+  if (view === 'speaker') drawSpeaker();
+}
+
+function clockText(seconds) {
+  const now = new Date();
+  const hours = twelveHour ? now.getHours() % 12 || 12 : now.getHours();
+  const parts = [hours, String(now.getMinutes()).padStart(2, '0')];
+  if (seconds) parts.push(String(now.getSeconds()).padStart(2, '0'));
+  return parts.join(':');
+}
+
+function tick() {
+  $('bar-clock').textContent = clockText(false);
+  $('big-clock').textContent = clockText(false);
+  $('timer-clock').textContent = clockText(false);
+  if (!state) return;
+  const text = StageLink.formatTimer(StageLink.remaining(state));
+  const level = StageLink.timerLevel(state);
+  $('bar-timer').hidden = !state.timer.running;
+  $('bar-timer').textContent = text;
+  $('bar-timer').className = level;
+  $('big-timer').textContent = text;
+  $('big-timer').className = `huge ${level}${text.length > 5 ? ' long' : ''}`;
+  document.body.classList.toggle('time-over', state.timer.running && level === 'over');
+}
+
+/* ---------- Start ---------- */
+
+let offlineSince = null;
+StageLink.watchState(
+  (next) => {
+    const same = state && state.boot === next.boot && state.revision === next.revision;
+    state = next;
+    if (!same) render();
+  },
+  (online) => {
+    if (online) offlineSince = null;
+    else offlineSince = offlineSince || Date.now();
+    $('offline').hidden = !offlineSince || Date.now() - offlineSince < 4000;
+  }
+);
+StageLink.openSocket('/', onLive);
+setInterval(() => {
+  if (chooseView() !== shownView) render();
+  else tick();
+}, 200);
+addEventListener('resize', render);
+render();
+// Keeps a tablet or phone awake where the browser allows it (it needs HTTPS or localhost).
+if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
