@@ -10,6 +10,8 @@
 <body>
 <header id="bar">
   <div id="order"></div>
+  <div id="song-notes" hidden></div>
+  <div class="count"></div>
   <div class="blanked" hidden>Audience screen is off</div>
   <div id="bar-timer" hidden></div>
   <div id="bar-clock"></div>
@@ -17,16 +19,21 @@
 
 <main id="song" class="view" hidden>
   <div class="fit" id="song-now"><div></div></div>
-  <div class="fit" id="song-next"><div></div></div>
+  <div id="song-coming">
+    <section><div class="label"></div><div class="fit" id="song-next"><div></div></div></section>
+    <section><div class="label"></div><div class="fit" id="song-after"><div></div></div></section>
+  </div>
 </main>
 
 <main id="speaker" class="view" hidden>
   <div id="speaker-now"><img alt=""><div class="fit"><div></div></div></div>
   <aside>
     <div id="speaker-clock"></div>
+    <div class="count"></div>
     <div class="blanked" hidden>Audience screen is off</div>
     <div class="label">Next</div>
     <div id="speaker-next"><img alt=""><div class="fit"><div></div></div></div>
+    <div id="speaker-after"><img alt=""><div class="fit"><div></div></div></div>
   </aside>
   <footer>
     <div class="fit" id="speaker-notes"><div></div></div>

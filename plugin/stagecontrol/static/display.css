@@ -11,27 +11,38 @@ body {
   display: flex; align-items: center; gap: 3vw; flex: none;
   padding: 1.2vh 2vw; font-size: 4.5vh; font-variant-numeric: tabular-nums;
 }
-#order { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; color: #8a8a8a; }
+#order { flex: 1; min-width: 20vw; white-space: nowrap; overflow: hidden; color: #8a8a8a; }
 #order span { margin-right: 1.5vw; }
 #order .current { color: #ffd54a; font-weight: 700; }
 .blanked { padding: .8vh 1vw; background: #7a1f1f; color: #fff; font-size: 3vh; border-radius: 1vh; }
 #bar-clock { color: #ccc; }
+.count { color: #8a8a8a; }
+#song-notes {
+  max-width: 45vw; font-size: 4vh; color: #ff9d8a; text-align: right; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
 
 .view { flex: 1; min-height: 0; padding: 0 2vw 2vh; }
 .fit { overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; }
 
 #song { display: flex; flex-direction: column; gap: 2vh; }
 #song-now { flex: 3; min-height: 0; font-weight: 600; }
-#song-next { flex: 2; min-height: 0; color: #9a9a9a; border-top: 1px solid #444; padding-top: 1.5vh; }
+#song-coming { flex: 2; min-height: 0; display: flex; gap: 3vw; border-top: 1px solid #444; padding-top: 1vh; }
+#song-coming section { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#song-coming .fit { flex: 1; min-height: 0; }
+#song-next { color: #a8a8a8; }
+#song-after { color: #757575; }
 
 /* On a 16:9 screen the slide is 80% of the width. Notes and timer sit in a strip of fixed height below it. */
 #speaker { display: grid; grid-template: minmax(0, 1fr) 16vh / 80vw minmax(0, 1fr); gap: 1.5vh 1.5vw; padding: 1.5vh 1.5vw; }
 #speaker-now { min-height: 0; display: flex; }
 #speaker aside { min-height: 0; display: flex; flex-direction: column; gap: 1.5vh; color: #bbb; }
 #speaker footer { grid-column: 1 / -1; min-width: 0; display: flex; gap: 2vw; }
-#speaker-now img, #speaker-next img { width: 100%; height: 100%; object-fit: contain; object-position: top; }
-#speaker-now .fit, #speaker-next .fit { width: 100%; height: 100%; }
-#speaker-next { height: 30vh; }
+#speaker img { width: 100%; height: 100%; object-fit: contain; object-position: top; }
+#speaker-now .fit, #speaker-next .fit, #speaker-after .fit { width: 100%; height: 100%; }
+#speaker-next, #speaker-after { flex: 0 1 21vh; min-height: 0; }
+#speaker-after { opacity: .6; }
+#speaker .count { font-size: 5vh; line-height: 1; text-align: right; }
 #speaker-notes { flex: 1; min-width: 0; }
 #speaker-clock { font-size: 7vh; line-height: 1; text-align: right; color: #ccc; font-variant-numeric: tabular-nums; }
 .label { font-size: 3vh; color: #8a8a8a; }
