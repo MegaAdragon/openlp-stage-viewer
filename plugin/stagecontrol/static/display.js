@@ -7,6 +7,7 @@ const pinned = new URLSearchParams(location.search).get('view');
 let state = null;     // the operator's choice
 let item = null;      // the live OpenLP item with all its slides
 let slide = 0;        // index of the live slide
+let notes = '';       // the live item's notes from the service
 let nextTitle = '';   // title of the next item in the service
 let twelveHour = false;
 let hidden = false;   // the audience screen is blanked in OpenLP
@@ -36,6 +37,8 @@ async function loadItem() {
     if (number !== loadNumber) return;  // a newer load has started
     item = liveItem.slides && liveItem.slides.length ? liveItem : null;
     const position = service.findIndex((entry) => entry.selected);
+    // OpenLP drops the notes of a PDF when it goes live, but the service still has them.
+    notes = position >= 0 && service[position].notes || (item && item.notes) || '';
     nextTitle = position >= 0 && service[position + 1] ? service[position + 1].title : '';
     render();
   } catch (error) {
@@ -62,12 +65,14 @@ function fit(box, text, largest) {
   const inner = box.firstElementChild;
   inner.textContent = text;
   if (!text || !box.clientHeight) return;
+  const style = getComputedStyle(box);
+  const height = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
   let low = 10;
   let high = Math.max(low, Math.floor(innerHeight * largest));
   while (low < high) {
     const size = Math.ceil((low + high) / 2);
     inner.style.fontSize = size + 'px';
-    if (inner.offsetHeight <= box.clientHeight && inner.scrollWidth <= box.clientWidth) low = size;
+    if (inner.offsetHeight <= height && inner.scrollWidth <= box.clientWidth) low = size;
     else high = size - 1;
   }
   inner.style.fontSize = low + 'px';
@@ -136,7 +141,7 @@ function drawSpeaker() {
   const now = slides[slide];
   drawSlide($('speaker-now'), now, '', 0.12);
   drawSlide($('speaker-next'), slides[slide + 1], nextTitle || 'Nothing', 0.06);
-  fit($('speaker-notes'), now ? plain(now.slide_notes) || plain(item.notes) : '', 0.05);
+  fit($('speaker-notes'), now ? plain(now.slide_notes) || plain(notes) : '', 0.05);
 }
 
 let shownView = null;
@@ -144,8 +149,8 @@ function render() {
   const view = chooseView();
   shownView = view;
   document.querySelectorAll('.view').forEach((element) => { element.hidden = element.id !== view; });
-  $('bar').hidden = view === 'blank' || view === 'timer' || view === 'clock';
-  $('blanked').hidden = !hidden;
+  $('bar').hidden = view !== 'song';  // the speaker view has its own clock, to leave more room for the slide
+  document.querySelectorAll('.blanked').forEach((element) => { element.hidden = !hidden; });
   const message = state && view !== 'blank' ? state.message : '';
   $('message').textContent = message;
   $('message').hidden = !message;
@@ -166,6 +171,7 @@ function clockText(seconds) {
 function tick() {
   $('bar-clock').textContent = clockText(false);
   $('big-clock').textContent = clockText(false);
+  $('speaker-clock').textContent = clockText(false);
   $('timer-clock').textContent = clockText(false);
   if (!state) return;
   const text = StageLink.formatTimer(StageLink.remaining(state));

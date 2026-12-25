@@ -14,7 +14,7 @@ body {
 #order { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; color: #8a8a8a; }
 #order span { margin-right: 1.5vw; }
 #order .current { color: #ffd54a; font-weight: 700; }
-#blanked { padding: 0 1vw; background: #7a1f1f; font-size: 3vh; border-radius: 1vh; line-height: 5vh; }
+.blanked { padding: .8vh 1vw; background: #7a1f1f; color: #fff; font-size: 3vh; border-radius: 1vh; }
 #bar-clock { color: #ccc; }
 
 .view { flex: 1; min-height: 0; padding: 0 2vw 2vh; }
@@ -24,13 +24,16 @@ body {
 #song-now { flex: 3; min-height: 0; font-weight: 600; }
 #song-next { flex: 2; min-height: 0; color: #9a9a9a; border-top: 1px solid #444; padding-top: 1.5vh; }
 
-#speaker { display: flex; gap: 2vw; }
-#speaker-now { flex: 2; min-width: 0; display: flex; }
-#speaker aside { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.5vh; color: #bbb; }
+/* On a 16:9 screen the slide is 80% of the width. Notes and timer sit in a strip of fixed height below it. */
+#speaker { display: grid; grid-template: minmax(0, 1fr) 16vh / 80vw minmax(0, 1fr); gap: 1.5vh 1.5vw; padding: 1.5vh 1.5vw; }
+#speaker-now { min-height: 0; display: flex; }
+#speaker aside { min-height: 0; display: flex; flex-direction: column; gap: 1.5vh; color: #bbb; }
+#speaker footer { grid-column: 1 / -1; min-width: 0; display: flex; gap: 2vw; }
 #speaker-now img, #speaker-next img { width: 100%; height: 100%; object-fit: contain; object-position: top; }
 #speaker-now .fit, #speaker-next .fit { width: 100%; height: 100%; }
-#speaker-next { flex: 2; min-height: 0; }
-#speaker-notes { flex: 3; min-height: 0; color: #fff; }
+#speaker-next { height: 30vh; }
+#speaker-notes { flex: 1; min-width: 0; }
+#speaker-clock { font-size: 7vh; line-height: 1; text-align: right; color: #ccc; font-variant-numeric: tabular-nums; }
 .label { font-size: 3vh; color: #8a8a8a; }
 
 #clock, #timer { display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -40,11 +43,12 @@ body {
 
 /* The box keeps its size, so nothing else moves when the timer grows at the end. */
 .side-timer {
-  flex: none; height: 20vh; display: flex; align-items: center; justify-content: center;
+  flex: none; height: 16vh; display: flex; align-items: center; justify-content: center;
   font-size: min(11vh, 6vw); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
 }
-.side-timer.over { font-size: min(19vh, 9.5vw); }
-.side-timer.over.long { font-size: min(19vh, 7vw); }
+#speaker .side-timer { width: 32vw; }
+.side-timer.over { font-size: min(16vh, 9.5vw); }
+.side-timer.over.long { font-size: min(16vh, 7vw); }
 
 .ok { color: #fff; }
 .soon { color: #ffb74d; }

@@ -10,7 +10,7 @@
 <body>
 <header id="bar">
   <div id="order"></div>
-  <div id="blanked" hidden>Audience screen is off</div>
+  <div class="blanked" hidden>Audience screen is off</div>
   <div id="bar-timer" hidden></div>
   <div id="bar-clock"></div>
 </header>
@@ -23,11 +23,15 @@
 <main id="speaker" class="view" hidden>
   <div id="speaker-now"><img alt=""><div class="fit"><div></div></div></div>
   <aside>
+    <div id="speaker-clock"></div>
+    <div class="blanked" hidden>Audience screen is off</div>
     <div class="label">Next</div>
     <div id="speaker-next"><img alt=""><div class="fit"><div></div></div></div>
+  </aside>
+  <footer>
     <div class="fit" id="speaker-notes"><div></div></div>
     <div class="side-timer" hidden></div>
-  </aside>
+  </footer>
 </main>
 
 <main id="clock" class="view" hidden><div class="huge" id="big-clock"></div><div class="side-timer" hidden></div></main>
