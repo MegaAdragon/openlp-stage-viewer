@@ -45,7 +45,7 @@ async function send(path, body) {
     if (!response.ok) throw new Error((await response.json()).error);
     accept(await response.json());
   } catch (error) {
-    $('status').textContent = `That did not work: ${error.message}`;
+    $('status').textContent = TEXT.failed.replace('{error}', () => error.message);
     $('status').hidden = false;
   }
 }
@@ -61,10 +61,10 @@ function show(next) {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', active);
   });
-  $('toggle').textContent = state.timer.running ? 'Pause' : 'Start';
+  $('toggle').textContent = state.timer.running ? TEXT.pause : TEXT.start;
   if (lengthChanged) $('minutes').value = Math.round(state.timer.duration / 60);
   $('shown').hidden = !state.message;
-  $('shown').textContent = `On the stage now: “${state.message}”`;
+  $('shown').textContent = TEXT.on_stage_now.replace('{message}', () => state.message);
   tick();
 }
 
@@ -75,7 +75,7 @@ function tick() {
 }
 
 const accept = StageLink.watchState(show, (online) => {
-  $('status').textContent = 'No connection to OpenLP';
+  $('status').textContent = TEXT.no_connection;
   $('status').hidden = online;
 });
 setInterval(tick, 200);

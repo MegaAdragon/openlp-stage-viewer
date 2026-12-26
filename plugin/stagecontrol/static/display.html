@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage display</title>
+<title data-text="display_title"></title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/stagecontrol/static/display.css">
 </head>
@@ -12,7 +12,7 @@
   <div id="order"></div>
   <div id="song-notes" hidden></div>
   <div class="count"></div>
-  <div class="blanked" hidden>Audience screen is off</div>
+  <div class="blanked" data-text="audience_off" hidden></div>
   <div id="bar-timer" hidden></div>
   <div id="bar-clock"></div>
 </header>
@@ -30,8 +30,8 @@
   <aside>
     <div id="speaker-clock"></div>
     <div class="count"></div>
-    <div class="blanked" hidden>Audience screen is off</div>
-    <div class="label">Next</div>
+    <div class="blanked" data-text="audience_off" hidden></div>
+    <div class="label" data-text="next"></div>
     <div id="speaker-next"><img alt=""><div class="fit"><div></div></div></div>
     <div id="speaker-after"><img alt=""><div class="fit"><div></div></div></div>
   </aside>
@@ -46,8 +46,9 @@
 <main id="blank" class="view" hidden></main>
 
 <footer id="message" hidden></footer>
-<div id="offline" hidden>No connection to OpenLP</div>
+<div id="offline" data-text="no_connection" hidden></div>
 
+<script src="/stagecontrol/texts.js"></script>
 <script src="/stagecontrol/static/common.js"></script>
 <script src="/stagecontrol/static/display.js"></script>
 </body>

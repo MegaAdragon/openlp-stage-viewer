@@ -112,7 +112,7 @@ function drawSong() {
   const comingSize = now ? Math.min(0.08, 0.85 * parseFloat($('song-now').firstElementChild.style.fontSize) / innerHeight) : 0.08;
   // After the last slide comes the title of the next item in the service.
   const coming = slides.slice(slide + 1, slide + 3).map((entry) => [entry.tag, plain(entry.text) || entry.title]);
-  if (coming.length < 2 && nextTitle) coming.push(['', `Next: ${nextTitle}`]);
+  if (coming.length < 2 && nextTitle) coming.push(['', TEXT.next_item.replace('{title}', () => nextTitle)]);
   ['song-next', 'song-after'].forEach((id, index) => {
     const [tag, text] = coming[index] || ['', ''];
     $(id).previousElementSibling.textContent = tag;
@@ -148,7 +148,7 @@ function drawSpeaker() {
   const slides = item ? item.slides : [];
   const now = slides[slide];
   drawSlide($('speaker-now'), now, '', 0.12);
-  drawSlide($('speaker-next'), slides[slide + 1], nextTitle || 'Nothing', 0.06);
+  drawSlide($('speaker-next'), slides[slide + 1], nextTitle || TEXT.nothing_next, 0.06);
   drawSlide($('speaker-after'), slides[slide + 2], '', 0.06);
   fit($('speaker-notes'), now ? plain(now.slide_notes) || plain(notes) : '', 0.05);
 }

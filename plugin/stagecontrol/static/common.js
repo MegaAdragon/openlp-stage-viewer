@@ -1,6 +1,16 @@
 // Shared by the control page and the display page.
 'use strict';
 
+// TEXT comes from texts.js, in OpenLP's language. data-text="key" sets an element's text,
+// data-text-title="key" and the like set that attribute.
+document.documentElement.lang = TEXT.language;
+document.querySelectorAll('[data-text]').forEach((element) => { element.textContent = TEXT[element.dataset.text]; });
+['placeholder', 'aria-label', 'title'].forEach((name) => {
+  document.querySelectorAll(`[data-text-${name}]`).forEach((element) => {
+    element.setAttribute(name, TEXT[element.getAttribute(`data-text-${name}`)]);
+  });
+});
+
 const StageLink = {
   // Calls onState for every new operator choice. A push arrives over OpenLP's websocket.
   // The regular poll covers a lost socket. onOnline reports whether OpenLP answers.
