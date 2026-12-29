@@ -6,28 +6,32 @@ let token = sessionStorage.getItem('openlp-token') || '';
 
 /* ---------- Sending ---------- */
 
-function askLogin(failed) {
-  $('login-error').hidden = !failed;
+// Asks until the login works. Returns false if the operator closes the dialog with Escape.
+async function askLogin() {
   const dialog = $('login');
-  dialog.returnValue = '';
-  dialog.showModal();
-  return new Promise((resolve) => {
-    dialog.addEventListener('close', async () => {
-      const response = await fetch('/api/v2/core/login', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({username: $('user').value, password: $('password').value})
-      });
-      $('password').value = '';
-      if (response.ok) {
-        token = (await response.json()).token;
-        sessionStorage.setItem('openlp-token', token);
-      }
-      resolve(response.ok);
-    }, {once: true});
-    dialog.addEventListener('cancel', (event) => event.preventDefault(), {once: true});
-  });
+  $('login-error').hidden = true;
+  for (;;) {
+    dialog.returnValue = '';
+    dialog.showModal();
+    await new Promise((resolve) => dialog.addEventListener('close', resolve, {once: true}));
+    const password = $('password').value;
+    $('password').value = '';
+    if (dialog.returnValue !== 'login') return false;
+    const response = await fetch('/api/v2/core/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username: $('user').value, password})
+    });
+    if (response.ok) {
+      token = (await response.json()).token;
+      sessionStorage.setItem('openlp-token', token);
+      return true;
+    }
+    $('login-error').hidden = false;
+  }
 }
+
+let errorUntil = 0;  // keeps an error on the page although OpenLP answers the next poll
 
 async function send(path, body) {
   try {
@@ -38,15 +42,14 @@ async function send(path, body) {
     });
     if (response.status === 401) {
       if ($('login').open) return;
-      let failed = false;
-      while (!await askLogin(failed)) failed = true;
-      return send(path, body);
+      return await askLogin() ? send(path, body) : undefined;
     }
     if (!response.ok) throw new Error((await response.json()).error);
     accept(await response.json());
   } catch (error) {
     $('status').textContent = TEXT.failed.replace('{error}', () => error.message);
     $('status').hidden = false;
+    errorUntil = Date.now() + 6000;
   }
 }
 
@@ -75,6 +78,7 @@ function tick() {
 }
 
 const accept = StageLink.watchState(show, (online) => {
+  if (online && Date.now() < errorUntil) return;
   $('status').textContent = TEXT.no_connection;
   $('status').hidden = online;
 });

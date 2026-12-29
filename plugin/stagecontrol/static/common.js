@@ -12,6 +12,8 @@ document.querySelectorAll('[data-text]').forEach((element) => { element.textCont
 });
 
 const StageLink = {
+  sockets: new Set(),  // the open websockets
+
   // Calls onState for every new operator choice. A push arrives over OpenLP's websocket.
   // The regular poll covers a lost socket. onOnline reports whether OpenLP answers.
   watchState(onState, onOnline) {
@@ -22,11 +24,16 @@ const StageLink = {
       current = state;
       onState(state);
     };
+    let lastAnswer = Date.now();
     const poll = async () => {
       try {
         const response = await fetch('/stagecontrol/api/state', {cache: 'no-store', signal: AbortSignal.timeout(4000)});
         if (!response.ok) throw new Error(response.status);
         accept(await response.json());
+        // After a network outage or sleep, a websocket can be dead without the browser noticing. OpenLP drops a
+        // silent one after 40 seconds at most, so open new ones after any longer gap. They start with the live slide.
+        if (Date.now() - lastAnswer > 15000) [...this.sockets].forEach((socket) => socket.replace());
+        lastAnswer = Date.now();
         onOnline(true);
       } catch (error) {
         onOnline(false);
@@ -50,7 +57,17 @@ const StageLink = {
         const text = typeof event.data === 'string' ? event.data : new TextDecoder().decode(event.data);
         onMessage(JSON.parse(text));
       };
-      socket.onclose = retry;
+      socket.replace = () => {
+        this.sockets.delete(socket);
+        socket.onmessage = socket.onclose = null;  // closing a dead websocket can take a minute, so do not wait for it
+        socket.close();
+        this.openSocket(path, onMessage);
+      };
+      this.sockets.add(socket);
+      socket.onclose = () => {
+        this.sockets.delete(socket);
+        retry();
+      };
     } catch (error) {
       retry();
     }

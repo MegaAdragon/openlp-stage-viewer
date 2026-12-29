@@ -123,12 +123,15 @@ function drawSong() {
 // Shows OpenLP's small preview at once and swaps in the sharp image when it has loaded.
 // Presentations that OpenLP does not turn into images only have the preview.
 function showImage(image, entry) {
-  if (image.shownEntry === entry) return;
-  image.shownEntry = entry;
+  const address = `/stagecontrol/api/slide/${encodeURIComponent(item.id)}/${item.slides.indexOf(entry)}`;
+  // The item is loaded again after every change to the service. The same picture must not turn blurry again then.
+  const shown = address + entry.img;
+  if (image.shown === shown) return;
+  image.shown = shown;
   image.src = entry.img;
   const sharp = new Image();
-  sharp.onload = () => { if (image.shownEntry === entry) image.src = sharp.src; };
-  sharp.src = `/stagecontrol/api/slide/${encodeURIComponent(item.id)}/${item.slides.indexOf(entry)}`;
+  sharp.onload = () => { if (image.shown === shown) image.src = sharp.src; };
+  sharp.src = address;
 }
 
 function drawSlide(box, entry, fallback, largest) {
