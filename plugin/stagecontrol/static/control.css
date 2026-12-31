@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Dominik Zipperle */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; padding: 20px; background: #16181c; color: #eee; font: 16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }

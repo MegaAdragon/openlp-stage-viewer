@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dominik Zipperle
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 OpenLP add-on: a stage display whose content the operator chooses.
 

@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Dominik Zipperle
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
 # Installs this add-on in OpenLP on macOS, or updates it. In a git clone it gets the newest version first.
 # Run it as the user who runs OpenLP, because every user has their own OpenLP data folder.
 set -e

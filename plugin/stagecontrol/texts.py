@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dominik Zipperle
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 The add-on's own text. OpenLP's translations do not cover add-ons, so each language is a file in the i18n folder.
 

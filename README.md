@@ -44,3 +44,7 @@ The timer and messages are on the same page. Notes you add to an item in OpenLP'
 
 The add-on follows OpenLP's language and comes in English and German. To add another, translate a copy of
 `plugin/stagecontrol/i18n/en.json` in the downloaded folder and install the add-on again.
+
+## License
+
+Copyright 2026 Dominik Zipperle. Licensed under the [GNU General Public License](LICENSE), version 3 or later.
