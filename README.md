@@ -7,15 +7,32 @@ slides and a timer for the speaker, a clock, or a short message.
 
 ## Requirements
 
-- OpenLP 3.1 on macOS (not tested on Windows or Linux)
+- OpenLP 3.1 (only tested on macOS)
 - A stage display with a web browser, on the same network as OpenLP
 
 ## Install
 
-1. Quit OpenLP.
-2. Copy the folder `plugin/stagecontrol` into `~/Library/Application Support/openlp/Data/contrib/plugins/`. Create
-   `contrib/plugins` if it does not exist.
+1. Download this repository as a ZIP file (**Code > Download ZIP**) and unpack it, or clone it:
+
+   ```bash
+   git clone https://github.com/MegaAdragon/openlp-stage-viewer.git
+   ```
+
+2. Quit OpenLP and install the add-on:
+   - **macOS:** run `sh install.sh` in the downloaded folder, as the user who runs OpenLP.
+   - **Other systems, or without the script:** copy the folder `plugin/stagecontrol` into OpenLP's plugin folder. Create the
+     plugin folder if it does not exist.
+
+     | System  | Plugin folder                                                |
+     |---------|--------------------------------------------------------------|
+     | macOS   | `~/Library/Application Support/openlp/Data/contrib/plugins`  |
+     | Windows | `%APPDATA%\openlp\data\contrib\plugins`                      |
+     | Linux   | `~/.local/share/openlp/contrib/plugins`                      |
+
 3. Start OpenLP.
+
+To update a clone on macOS, quit OpenLP and run `sh install.sh` again. It gets the newest version first. Otherwise download
+the add-on again and repeat the steps above.
 
 ## Use
 
@@ -26,4 +43,4 @@ slides and a timer for the speaker, a clock, or a short message.
 The timer and messages are on the same page. Notes you add to an item in OpenLP's service also appear on stage.
 
 The add-on follows OpenLP's language and comes in English and German. To add another, translate a copy of
-`plugin/stagecontrol/i18n/en.json`.
+`plugin/stagecontrol/i18n/en.json` in the downloaded folder and install the add-on again.
